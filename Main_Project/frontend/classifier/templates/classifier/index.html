@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroScan - IEEE Brain Tumor Classification</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        }
+        .file-drop-area {
+            border: 2px dashed #0ea5e9;
+            transition: all 0.3s ease;
+        }
+        .file-drop-area:hover {
+            background: #f0f9ff;
+            border-color: #0284c7;
+        }
+        
+        .image-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .image-container:hover {
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen text-slate-800 font-sans antialiased">
+    
+    <!-- Navbar -->
+    <nav class="glass-panel sticky top-0 z-50 px-6 py-4 flex justify-between items-center shadow-sm">
+        <div class="flex items-center gap-3">
+            <svg class="w-8 h-8 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+            <h1 class="text-2xl font-bold tracking-tight text-brand-900">NeuroScan<span class="text-brand-500 text-lg ml-1 font-medium">AI</span></h1>
+        </div>
+        <div class="text-sm font-medium text-slate-500">IEEE Publication Demo System</div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Upload Section -->
+            <div class="lg:col-span-4 flex flex-col gap-6">
+                <div class="glass-panel rounded-2xl p-8">
+                    <h2 class="text-xl font-semibold mb-2">Upload MRI Scan</h2>
+                    <p class="text-slate-500 mb-6 text-sm">Supported formats: JPG, PNG, JPEG. Ensure the image is a clear, uncorrupted scan.</p>
+                    
+                    <form method="POST" enctype="multipart/form-data" class="space-y-4">
+                        {% csrf_token %}
+                        <div class="file-drop-area rounded-xl p-8 text-center cursor-pointer relative group bg-white">
+                            <input type="file" name="mri_image" id="mri_image" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" required onchange="updateFileName(this)">
+                            
+                            <div class="flex flex-col items-center gap-3">
+                                <svg class="w-10 h-10 text-brand-500 group-hover:text-brand-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                <span class="text-sm font-medium text-brand-600" id="file-name">Drag & drop or browse</span>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-brand-600 hover:bg-brand-500 text-white font-semibold py-3 px-4 rounded-xl shadow-md shadow-brand-500/30 transition-all transform active:scale-95 flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                            Execute Analysis
+                        </button>
+                    </form>
+
+                    {% if error %}
+                    <div class="mt-4 p-4 rounded-lg bg-red-50 text-red-600 text-sm font-medium border border-red-100 flex items-start gap-2">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        {{ error }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- System Status -->
+                <div class="glass-panel rounded-2xl p-6">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">System Details</h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+                            <span class="text-slate-500">Model Architecture</span>
+                            <span class="font-medium text-slate-800">EfficientNet-B2</span>
+                        </div>
+                        <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+                            <span class="text-slate-500">Localization</span>
+                            <span class="font-medium text-slate-800">Grad-CAM hooks</span>
+                        </div>
+                        <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+                            <span class="text-slate-500">Classes Supported</span>
+                            <span class="font-medium text-slate-800">4 Tumors</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-500">Backend Framework</span>
+                            <span class="font-medium text-slate-800">PyTorch 2.x</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="lg:col-span-8">
+                {% if prediction %}
+                <div class="glass-panel rounded-2xl p-8 h-full flex flex-col">
+                    
+                    <div class="flex items-center justify-between mb-8 pb-6 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-2xl font-bold text-brand-900 mb-1">Diagnostic Report</h2>
+                            <p class="text-sm text-slate-500">AI-Assisted Multi-class Prediction</p>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm text-slate-500 mb-1">Confidence Score</div>
+                            <div class="text-3xl font-bold tabular-nums text-brand-600">{{ confidence }}<span class="text-lg text-brand-500">%</span></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 border border-slate-200">
+                            <span class="relative flex h-3 w-3">
+                              {% if prediction == 'NOTUMOR' %}
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                              {% else %}
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                              {% endif %}
+                            </span>
+                            <span class="text-sm font-medium text-slate-600">Detected Class:</span>
+                            <span class="text-lg font-bold tracking-wide text-slate-900">{{ prediction }}</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-auto">
+                        <!-- Original Image -->
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between px-1">
+                                <h4 class="font-medium text-slate-700">Original MRI</h4>
+                                <span class="text-xs bg-slate-100 text-slate-500 px-2 py-1 rounded">Input</span>
+                            </div>
+                            <div class="image-container bg-black aspect-square flex items-center justify-center">
+                                <img src="{{ original_image }}" alt="Original MRI" class="w-full h-full object-contain">
+                            </div>
+                        </div>
+
+                        <!-- Grad-CAM Image -->
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between px-1">
+                                <h4 class="font-medium text-slate-700">Localization Activation</h4>
+                                <span class="text-xs bg-brand-100 text-brand-600 px-2 py-1 rounded">Grad-CAM</span>
+                            </div>
+                            <div class="image-container bg-black aspect-square flex items-center justify-center border-2 border-brand-100">
+                                <img src="{{ gradcam_image }}" alt="Grad-CAM Overlay" class="w-full h-full object-contain">
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+                {% else %}
+                <div class="glass-panel rounded-2xl p-8 h-full flex flex-col items-center justify-center text-center border-dashed border-2 border-slate-200 bg-slate-50/50">
+                    <div class="w-24 h-24 bg-brand-50 rounded-full flex items-center justify-center mb-6 shadow-inner">
+                        <svg class="w-12 h-12 text-brand-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                    </div>
+                    <h2 class="text-xl font-semibold text-slate-800 mb-2">Awaiting Image Input</h2>
+                    <p class="text-slate-500 max-w-sm mx-auto">Upload an MRI scan using the form on the left to initiate the automated prediction and localization pipeline.</p>
+                </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        function updateFileName(input) {
+            const fileName = input.files[0] ? input.files[0].name : 'Drag & drop or browse';
+            document.getElementById('file-name').textContent = fileName;
+        }
+    </script>
+</body>
+</html>

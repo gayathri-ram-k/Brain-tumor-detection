@@ -1,0 +1,4 @@
+Accuracy: 98.94%
+Precision (macro avg): 98.97%
+Recall (macro avg): 98.94%
+F1-Score (macro avg): 98.95%
